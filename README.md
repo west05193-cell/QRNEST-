@@ -1,26 +1,39 @@
 # QRNest
 
-A free, responsive QR code generator for websites, text, phone numbers, and Wi-Fi networks.
+A free, responsive, browser-based QR code generator. No account, no signup, and QR content is not uploaded to a QRNest server.
 
-## Features
-- Generate QR codes for URLs, plain text, phone numbers, and Wi-Fi access.
-- Customize foreground color, background color, and image dimensions.
-- Download generated codes as PNG files.
-- Client-side generation: content is processed in the browser and is not sent to a QRNest server.
-- No account or sign-up required.
+## QR types
+- Website URLs and custom profile links
+- Plain text
+- Phone calls
+- Wi-Fi access (WPA/WPA2/WPA3, WEP, open and hidden networks)
+- Email with subject and message
+- SMS with prefilled message
+- WhatsApp chat with optional prefilled message
+- Contact cards (vCard 3.0)
+- Map locations using latitude and longitude
+- Calendar events (iCalendar)
+- Facebook, Instagram, YouTube, TikTok, LinkedIn, Telegram and X profiles
+- Bitcoin payment URI
+
+## Customization and export
+- Foreground and background colors
+- Image size (200–1200 px)
+- Quiet-zone margin and error correction level
+- Download PNG or SVG
+- Copy the encoded content
+
+## Privacy and compatibility
+QR data is generated locally in the browser. The QR library is loaded from cdnjs, so an internet connection is required to load the generator. Some QR types (such as Wi-Fi, vCard, calendar and Bitcoin) depend on the scanning app's support for their standard formats. Always test a QR code with the target device/app before printing or distributing it. Avoid putting passwords or sensitive data in a QR code unless you intend to share them.
 
 ## Run locally
-Open `index.html` in a modern browser. The QR generation library is loaded from cdnjs, so an internet connection is required.
+Open `index.html` in a modern browser with an internet connection.
 
 ## Deploy with GitHub Pages
-1. Open the repository's **Settings → Pages**.
+1. Open repository **Settings → Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the `main` branch and `/(root)`, then save.
-4. After GitHub finishes publishing, the site should be available at:
-   https://west05193-cell.github.io/QRNEST-/
-
-## Privacy
-QR content is encoded locally in the browser. It is not uploaded to a QRNest backend. The QR code itself may contain sensitive information (especially Wi-Fi passwords), so share downloaded codes carefully.
+3. Select `main` and `/(root)`, then save.
+4. Site: https://west05193-cell.github.io/QRNEST-/
 
 ## Technology
-HTML, CSS, JavaScript, and [QRCode.js / node-qrcode browser build](https://github.com/soldair/node-qrcode).
+HTML, CSS, JavaScript and [node-qrcode](https://github.com/soldair/node-qrcode).
