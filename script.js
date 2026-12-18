@@ -8,31 +8,7 @@
 
   function loadQrLibrary() {
     if (window.QRCode && typeof window.QRCode.toCanvas === 'function') return Promise.resolve(window.QRCode);
-    if (libraryPromise) return libraryPromise;
-    libraryPromise = (async () => {
-      const sources = [
-        'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js',
-        'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js',
-        'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js',
-        'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.js'
-      ];
-      for (const src of sources) {
-        try {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = src;
-            script.async = true;
-            script.crossOrigin = 'anonymous';
-            script.onload = resolve;
-            script.onerror = () => reject(new Error('CDN unavailable'));
-            document.head.append(script);
-          });
-          if (window.QRCode && typeof window.QRCode.toCanvas === 'function') return window.QRCode;
-        } catch (_) {}
-      }
-      throw new Error('QR library unavailable from all CDN mirrors. Please disable data saver/ad blocker for this site or try another network.');
-    })().catch(error => { libraryPromise = null; throw error; });
-    return libraryPromise;
+    return Promise.reject(new Error('Local QR library failed to load. Please refresh the page.'));
   }
 
   const fields = {
