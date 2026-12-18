@@ -89,7 +89,7 @@
         const title=required('title','an event title'), start=required('start','a start date and time'), end=required('end','an end date and time');
         const a=new Date(start),b=new Date(end); if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a) throw new Error('End date/time must be after the start date/time.');
         const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}/,'');
-        return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//QRNest//EN','BEGIN:VEVENT','DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+enc(title),...(val('location')?['LOCATION:'+enc(val('location))]:[]),...(val('details')?['DESCRIPTION:'+enc(val('details'))]:[]),'END:VEVENT','END:VCALENDAR'].join('\\r\\n');
+        return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//QRNest//EN','BEGIN:VEVENT','DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+enc(title),...(val('location')?['LOCATION:'+enc(val('location'))]:[]),...(val('details')?['DESCRIPTION:'+enc(val('details'))]:[]),'END:VEVENT','END:VCALENDAR'].join('\\r\\n');
       }
       case 'bitcoin': {const addr=required('address','a Bitcoin address'); if(!/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/.test(addr)) throw new Error('Please check the Bitcoin address format.'); const amount=val('amount'); if(amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0)) throw new Error('Enter a valid positive BTC amount.'); return 'bitcoin:'+addr+(amount?'?amount='+encodeURIComponent(amount):'')+(val('message')?(amount?'&':'?')+'message='+encodeURIComponent(val('message')):'');}
       default: throw new Error('Unsupported QR type.');
