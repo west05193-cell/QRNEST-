@@ -8,7 +8,6 @@
   <title>QRNest — Free QR Code Generator for Everything</title>
   <link rel="canonical" href="https://west05193-cell.github.io/QRNEST-/">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -40,7 +39,7 @@
             <option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option><option value="telegram">Telegram</option><option value="x">X (Twitter)</option><option value="website">Other profile / link</option>
           </optgroup>
           <optgroup label="More">
-            <option value="bitcoin">Bitcoin payment</option><option value="wifi">Wi-Fi access</option>
+            <option value="bitcoin">Bitcoin payment</option><option value="paypal">PayPal payment link</option><option value="upi">UPI payment</option><option value="review">Google review link</option><option value="app">App download links</option>
           </optgroup>
         </select>
         <div id="dynamicFields" class="field-group"></div>
@@ -54,6 +53,11 @@
         <label for="qrMargin">Quiet zone / margin</label>
         <input id="qrMargin" type="range" min="0" max="8" step="1" value="2">
         <div class="range-caption"><span>Compact</span><span id="marginValue">2</span><span>Wide</span></div>
+        <label for="logoFile">Add a logo (optional)</label>
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <label for="logoSize">Logo size <strong id="logoSizeValue">20%</strong></label>
+        <input id="logoSize" type="range" min="10" max="30" step="2" value="20">
+        <p class="field-help">A logo works best with High (H) error correction. PNG download and SVG export include the logo.</p>
         <label for="errorLevel">Error correction</label>
         <select id="errorLevel"><option value="L">Low — smallest QR</option><option value="M">Medium</option><option value="Q">Quartile</option><option value="H" selected>High — easiest to recover</option></select>
         <button id="generateBtn" class="primary-btn" type="button">Generate QR code <span aria-hidden="true">→</span></button>
