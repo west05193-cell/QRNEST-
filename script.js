@@ -11,8 +11,10 @@
     if (libraryPromise) return libraryPromise;
     libraryPromise = (async () => {
       const sources = [
+        'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js',
         'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js',
-        'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'
+        'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js',
+        'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.js'
       ];
       for (const src of sources) {
         try {
@@ -20,6 +22,7 @@
             const script = document.createElement('script');
             script.src = src;
             script.async = true;
+            script.crossOrigin = 'anonymous';
             script.onload = resolve;
             script.onerror = () => reject(new Error('CDN unavailable'));
             document.head.append(script);
@@ -27,7 +30,7 @@
           if (window.QRCode && typeof window.QRCode.toCanvas === 'function') return window.QRCode;
         } catch (_) {}
       }
-      throw new Error('QR library unavailable');
+      throw new Error('QR library unavailable from all CDN mirrors. Please disable data saver/ad blocker for this site or try another network.');
     })().catch(error => { libraryPromise = null; throw error; });
     return libraryPromise;
   }
@@ -157,7 +160,7 @@
       currentContent=content; canvas.hidden=false; placeholder.hidden=true; hasCode=true;
       download.disabled=false; $('svgBtn').disabled=false; $('copyBtn').disabled=false;
       setStatus('QR code ready. Download PNG or SVG, or copy the encoded text.');
-    } catch(e) { setStatus(e.message==='QR library unavailable'?'Could not load the QR library. Check your internet connection and try again.':'Could not create this QR code. Try shorter content or a smaller size.',true); console.error(e); }
+    } catch(e) { setStatus(/QR library unavailable/.test(e.message)?e.message:'Could not create this QR code. Try shorter content or a smaller size.',true); console.error(e); }
     finally { if(run===generation){button.disabled=false;button.innerHTML='Generate QR code <span aria-hidden="true">→</span>';} }
   }
 
@@ -185,5 +188,5 @@
   ['darkColor','lightColor','qrMargin','errorLevel'].forEach(id=>$(id).addEventListener('change',()=>{if(hasCode)generate();}));
   size.addEventListener('change',()=>{if(hasCode)generate();});
   showFields();
-  loadQrLibrary().catch(()=>setStatus('QR library unavailable right now. Check internet; Generate will retry automatically.',true));
+  loadQrLibrary().catch(()=>setStatus('QR library could not load. It will retry when you press Generate. If it keeps failing, turn off Data Saver/ad blocker or try another network.',true));
 })();
