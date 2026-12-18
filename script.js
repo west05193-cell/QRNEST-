@@ -61,7 +61,7 @@
   const val = id => { const el=$('f_'+id); return el ? (el.type==='checkbox' ? el.checked : el.value.trim()) : ''; };
   const required = (id,label) => { const v=val(id); if(!v) throw new Error('Please enter '+label+'.'); return v; };
   const enc = s => String(s ?? '').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/:/g,'\\:');
-  const cleanPhone = s => s.replace(/[^+\\d]/g,'');
+  const cleanPhone = s => s.replace(/[^+\d]/g,'');
   const validUrl = raw => {
     let v=raw.trim(); if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v='https://'+v;
     let u; try {u=new URL(v);} catch {throw new Error('Please enter a valid URL.');}
@@ -72,11 +72,11 @@
     switch(type.value) {
       case 'url': case 'facebook': case 'instagram': case 'youtube': case 'tiktok': case 'linkedin': case 'telegram': case 'x': case 'website': return validUrl(required('url','a website address'));
       case 'text': return required('text','some text');
-      case 'phone': {const p=required('phone','a phone number'); if(!/^\\+?[\\d\\s().-]{5,25}$/.test(p)) throw new Error('Please check the phone number.'); return 'tel:'+cleanPhone(p);}
+      case 'phone': {const p=required('phone','a phone number'); if(!/^\+?[\d\s().-]{5,25}$/.test(p)) throw new Error('Please check the phone number.'); return 'tel:'+cleanPhone(p);}
       case 'wifi': {const s=required('ssid','the Wi-Fi name'), sec=val('security'), p=val('password'); if(sec!=='nopass'&&!p) throw new Error('Please enter the Wi-Fi password.'); return 'WIFI:T:'+sec+';S:'+enc(s)+';P:'+(sec==='nopass'?'':enc(p))+';H:'+(val('hidden')?'true':'false')+';;';}
-      case 'email': {const to=required('to','an email address'); if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) throw new Error('Please enter a valid email address.'); return 'mailto:'+to+'?subject='+encodeURIComponent(val('subject'))+'&body='+encodeURIComponent(val('body'));}
+      case 'email': {const to=required('to','an email address'); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) throw new Error('Please enter a valid email address.'); return 'mailto:'+to+'?subject='+encodeURIComponent(val('subject'))+'&body='+encodeURIComponent(val('body'));}
       case 'sms': {const n=cleanPhone(required('number','a phone number')); return 'SMSTO:'+n+':'+val('body');}
-      case 'whatsapp': {const n=cleanPhone(required('number','a WhatsApp number')).replace(/^\\+/,''); if(!/^\\d{7,15}$/.test(n)) throw new Error('Use country code and digits only, e.g. 8801XXXXXXXXX.'); return 'https://wa.me/'+n+(val('body')?'?text='+encodeURIComponent(val('body')):'');}
+      case 'whatsapp': {const n=cleanPhone(required('number','a WhatsApp number')).replace(/^\+/,''); if(!/^\d{7,15}$/.test(n)) throw new Error('Use country code and digits only, e.g. 8801XXXXXXXXX.'); return 'https://wa.me/'+n+(val('body')?'?text='+encodeURIComponent(val('body')):'');}
       case 'contact': {
         const first=val('first'), last=val('last'); if(!first&&!last) throw new Error('Please enter a first or last name.');
         const lines=['BEGIN:VCARD','VERSION:3.0','N:'+enc(last)+';'+enc(first)+';;;','FN:'+enc((first+' '+last).trim())];
@@ -88,7 +88,7 @@
       case 'event': {
         const title=required('title','an event title'), start=required('start','a start date and time'), end=required('end','an end date and time');
         const a=new Date(start),b=new Date(end); if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a) throw new Error('End date/time must be after the start date/time.');
-        const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}/,'');
+        const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
         return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//QRNest//EN','BEGIN:VEVENT','DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+enc(title),...(val('location')?['LOCATION:'+enc(val('location'))]:[]),...(val('details')?['DESCRIPTION:'+enc(val('details'))]:[]),'END:VEVENT','END:VCALENDAR'].join('\\r\\n');
       }
       case 'bitcoin': {const addr=required('address','a Bitcoin address'); if(!/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/.test(addr)) throw new Error('Please check the Bitcoin address format.'); const amount=val('amount'); if(amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0)) throw new Error('Enter a valid positive BTC amount.'); return 'bitcoin:'+addr+(amount?'?amount='+encodeURIComponent(amount):'')+(val('message')?(amount?'&':'?')+'message='+encodeURIComponent(val('message')):'');}
