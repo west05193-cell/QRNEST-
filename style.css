@@ -11,3 +11,4 @@
 #dynamicFields .check-row input{accent-color:var(--accent)}
 #dynamicFields .field-help{margin-top:12px}
 @media(max-width:420px){.download-actions{grid-template-columns:1fr}.download-actions .download-btn{grid-column:auto}}
+\ninput[type=url],input[type=email],input[type=number],input[type=datetime-local],input[type=file]{width:100%;border:1px solid #34445f;border-radius:10px;background:#0c1627;color:var(--text);padding:12px 13px;font:inherit;font-size:14px;margin:0 0 14px}\ninput[type=file]{font-size:12px}\ninput[type=url]:focus,input[type=email]:focus,input[type=number]:focus,input[type=datetime-local]:focus{border-color:var(--accent);outline:none}\n
