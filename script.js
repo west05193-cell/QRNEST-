@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const type = $("qrType"), canvas = $("qrCanvas"), placeholder = $("placeholder");
   const status = $("status"), download = $("downloadBtn"), size = $("qrSize");
-  let hasCode = false, currentContent = "", generation = 0;
+  let hasCode = false, currentContent = "", generation = 0, logoData = null, logoImage = null;\n  let libraryPromise;\n  function loadQrLibrary() {\n    if (window.QRCode && typeof window.QRCode.toCanvas === 'function') return Promise.resolve(window.QRCode);\n    if (libraryPromise) return libraryPromise;\n    const sources = ['https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js','https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'];\n    libraryPromise = (async () => {\n      for (const src of sources) {\n        try { await new Promise((resolve,reject) => { const s=document.createElement('script'); s.src=src; s.async=true; s.onload=resolve; s.onerror=()=>reject(new Error('CDN load failed')); document.head.append(s); });\n          if (window.QRCode && typeof window.QRCode.toCanvas === 'function') return window.QRCode;\n        } catch (_) {}\n      }\n      libraryPromise=null; throw new Error('QR library could not load. Check your internet connection and try again.');\n    })();\n    return libraryPromise;\n  }
   $("year").textContent = new Date().getFullYear();
 
   const fields = {
@@ -24,7 +24,11 @@
     telegram: [['url','Telegram username or link','https://t.me/username','url']],
     x: [['url','X profile URL','https://x.com/username','url']],
     website: [['url','Website or profile URL','https://example.com','url']],
-    bitcoin: [['address','Bitcoin wallet address','Your BTC address'],['amount','Amount in BTC (optional)','0.001','number'],['message','Message (optional)','Payment for...']]
+    bitcoin: [['address','Bitcoin wallet address','Your BTC address'],['amount','Amount in BTC (optional)','0.001','number'],['message','Message (optional)','Payment for...']],
+    paypal: [['url','PayPal.me or payment link','https://paypal.me/yourname','url']],
+    upi: [['upi','UPI ID','name@bank'],['name','Payee name','Your name'],['amount','Amount (optional)','100','number'],['message','Note (optional)','Payment']],
+    review: [['placeid','Google Place ID','ChIJ...'],['business','Business name','Your business name']],
+    app: [['android','Android app URL','https://play.google.com/store/apps/details?id=...','url'],['ios','iOS App Store URL (optional)','https://apps.apple.com/app/...','url']]
   };
 
   function addField(def) {
@@ -53,6 +57,9 @@
       type.value==='contact' ? 'Creates a vCard contact that compatible phones can save.' :
       type.value==='event' ? 'Creates a calendar event (iCalendar format).' :
       type.value==='bitcoin' ? 'Creates a Bitcoin payment URI. Check the address and amount carefully.' :
+      type.value==='upi' ? 'Creates a UPI payment URI. Availability depends on the scanner and payment app.' :
+      type.value==='review' ? 'Creates a Google review link using your Place ID.' :
+      type.value==='app' ? 'Creates a link to your app download page.' :
       'Your information is encoded directly into the QR code.';
     $('dynamicFields').append(note);
     setStatus('Enter the information, then generate your QR code.');
@@ -89,9 +96,13 @@
         const title=required('title','an event title'), start=required('start','a start date and time'), end=required('end','an end date and time');
         const a=new Date(start),b=new Date(end); if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a) throw new Error('End date/time must be after the start date/time.');
         const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-        return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//QRNest//EN','BEGIN:VEVENT','DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+enc(title),...(val('location')?['LOCATION:'+enc(val('location'))]:[]),...(val('details')?['DESCRIPTION:'+enc(val('details'))]:[]),'END:VEVENT','END:VCALENDAR'].join('\\r\\n');
+        const ics=s=>String(s??'').replace(/\\\\/g,'\\\\\\\\').replace(/\\r?\\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;');\n        return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//QRNest//EN','BEGIN:VEVENT','DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+ics(title),...(val('location')?['LOCATION:'+ics(val('location'))]:[]),...(val('details')?['DESCRIPTION:'+ics(val('details'))]:[]),'END:VEVENT','END:VCALENDAR'].join('\\r\\n');
       }
       case 'bitcoin': {const addr=required('address','a Bitcoin address'); if(!/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/.test(addr)) throw new Error('Please check the Bitcoin address format.'); const amount=val('amount'); if(amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0)) throw new Error('Enter a valid positive BTC amount.'); return 'bitcoin:'+addr+(amount?'?amount='+encodeURIComponent(amount):'')+(val('message')?(amount?'&':'?')+'message='+encodeURIComponent(val('message')):'');}
+      case 'paypal': return validUrl(required('url','a PayPal payment link'));
+      case 'upi': {const id=required('upi','a UPI ID'), name=required('name','the payee name'), amount=val('amount'); if(!/^[\w.-]{2,}@[\w.-]{2,}$/.test(id)) throw new Error('Enter a valid UPI ID, e.g. name@bank.'); if(amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0)) throw new Error('Enter a valid positive amount.'); return 'upi://pay?pa='+encodeURIComponent(id)+'&pn='+encodeURIComponent(name)+(amount?'&am='+encodeURIComponent(amount):'')+'&cu=INR'+(val('message')?'&tn='+encodeURIComponent(val('message')):'');}
+      case 'review': {const pid=required('placeid','a Google Place ID'); return 'https://search.google.com/local/writereview?placeid='+encodeURIComponent(pid);}
+      case 'app': {const a=val('android'),i=val('ios'); if(!a&&!i) throw new Error('Enter at least one app store URL.'); return a?validUrl(a):validUrl(i);}
       default: throw new Error('Unsupported QR type.');
     }
   }
@@ -112,9 +123,9 @@
   }
   $('generateBtn').addEventListener('click',generate);
   download.addEventListener('click',()=>{if(!hasCode)return;const a=document.createElement('a');a.download='qrnest-code.png';a.href=canvas.toDataURL('image/png');a.click();});
-  $('svgBtn').addEventListener('click',async()=>{if(!hasCode)return;try{const svg=await QRCode.toString(currentContent,{type:'svg',width:Number(size.value),margin:Number($('qrMargin').value),errorCorrectionLevel:$('errorLevel').value,color:{dark:$('darkColor').value,light:$('lightColor').value}});const blob=new Blob([svg],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='qrnest-code.svg';a.click();URL.revokeObjectURL(a.href);}catch(e){setStatus('Could not export SVG. Please try PNG.',true);}});
+  $('svgBtn').addEventListener('click',async()=>{if(!hasCode)return;try{const lib=await loadQrLibrary();let svg=await lib.toString(currentContent,{type:'svg',width:Number(size.value),margin:Number($('qrMargin').value),errorCorrectionLevel:$('errorLevel').value,color:{dark:$('darkColor').value,light:$('lightColor').value}});if(logoData){const side=Number(size.value)*Number($('logoSize').value)/100,x=(Number(size.value)-side)/2,y=(Number(size.value)-side)/2,pad=side*.12;svg=svg.replace('</svg>',`<rect x="${x-pad}" y="${y-pad}" width="${side+pad*2}" height="${side+pad*2}" rx="${side*.12}" fill="${$('lightColor').value}"/><image x="${x}" y="${y}" width="${side}" height="${side}" href="${logoData}"/></svg>`);}const blob=new Blob([svg],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='qrnest-code.svg';a.click();URL.revokeObjectURL(a.href);}catch(e){setStatus('Could not export SVG. Please try PNG.',true);}});
   $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(currentContent);setStatus('Encoded content copied to clipboard.');}catch(e){setStatus('Clipboard access is unavailable in this browser.',true);}});
-  size.addEventListener('input',()=>{$('sizeValue').textContent=size.value+' × '+size.value;});
+  $('logoFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file){logoData=null;logoImage=null;return;}if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){setStatus('Please choose a PNG, JPG or WebP image.',true);e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{logoData=reader.result;logoImage=new Image();logoImage.onload=()=>{if(hasCode)generate();};logoImage.src=logoData;};reader.readAsDataURL(file);});\n  $('logoSize').addEventListener('input',()=>{$('logoSizeValue').textContent=$('logoSize').value+'%';if(hasCode)generate();});\n  size.addEventListener('input',()=>{$('sizeValue').textContent=size.value+' × '+size.value;});
   $('qrMargin').addEventListener('input',()=>{$('marginValue').textContent=$('qrMargin').value;});
   [['darkColor','darkValue'],['lightColor','lightValue']].forEach(([i,o])=>$(i).addEventListener('input',()=>$(o).textContent=$(i).value.toUpperCase()));
   ['darkColor','lightColor','qrMargin','errorLevel'].forEach(id=>$(id).addEventListener('change',()=>{if(hasCode)generate();}));
