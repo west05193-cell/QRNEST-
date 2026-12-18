@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Create custom QR codes for links, text, phone numbers, and Wi-Fi. Free, fast, and private — generated in your browser.">
+  <title>QRNest — Free QR Code Generator</title>
+  <link rel="canonical" href="https://west05193-cell.github.io/QRNEST-/">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="QRNest home"><span class="brand-mark">▦</span> QRNest</a>
+    <span class="header-note">Free · Private · No sign-up</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">YOUR QR, YOUR WAY</span>
+      <h1>Make a QR code in seconds.</h1>
+      <p>Create a QR code for a website, message, phone number, or Wi-Fi network. Customize it and download it as a PNG.</p>
+    </section>
+
+    <section class="workspace" aria-label="QR code generator">
+      <div class="form-panel">
+        <div class="section-heading">
+          <div><span class="step">01</span><h2>QR content</h2></div>
+        </div>
+        <label for="qrType">What do you want to share?</label>
+        <select id="qrType">
+          <option value="url">Website URL</option>
+          <option value="text">Plain text</option>
+          <option value="phone">Phone number</option>
+          <option value="wifi">Wi-Fi access</option>
+        </select>
+
+        <div id="urlFields" class="field-group">
+          <label for="urlInput">Website address</label>
+          <input id="urlInput" type="text" inputmode="url" placeholder="https://example.com" autocomplete="url">
+        </div>
+        <div id="textFields" class="field-group" hidden>
+          <label for="textInput">Your text</label>
+          <textarea id="textInput" rows="4" placeholder="Type your message here..."></textarea>
+        </div>
+        <div id="phoneFields" class="field-group" hidden>
+          <label for="phoneInput">Phone number</label>
+          <input id="phoneInput" type="tel" placeholder="+1 555 123 4567" autocomplete="tel">
+        </div>
+        <div id="wifiFields" class="field-group" hidden>
+          <label for="ssidInput">Network name (SSID)</label>
+          <input id="ssidInput" type="text" placeholder="Your Wi-Fi name" autocomplete="off">
+          <label for="wifiPassword">Wi-Fi password</label>
+          <input id="wifiPassword" type="text" placeholder="Your Wi-Fi password" autocomplete="off">
+          <label for="wifiSecurity">Security type</label>
+          <select id="wifiSecurity"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>
+          <label class="check-row"><input id="wifiHidden" type="checkbox"> Hidden network</label>
+          <p class="field-help">Wi-Fi details are encoded in the QR code. Anyone who scans it may be able to join your network.</p>
+        </div>
+
+        <div class="section-heading customization-heading">
+          <div><span class="step">02</span><h2>Customize</h2></div>
+        </div>
+        <div class="color-grid">
+          <div><label for="darkColor">QR color</label><div class="color-control"><input id="darkColor" type="color" value="#111827"><span id="darkValue">#111827</span></div></div>
+          <div><label for="lightColor">Background</label><div class="color-control"><input id="lightColor" type="color" value="#ffffff"><span id="lightValue">#FFFFFF</span></div></div>
+        </div>
+        <label for="qrSize">Image size <strong id="sizeValue">320 × 320</strong></label>
+        <input id="qrSize" type="range" min="200" max="1000" step="40" value="320">
+        <button id="generateBtn" class="primary-btn" type="button">Generate QR code <span aria-hidden="true">→</span></button>
+        <p id="status" class="status" role="status" aria-live="polite">Enter your content to get started.</p>
+      </div>
+
+      <aside class="preview-panel">
+        <div class="section-heading"><div><span class="step">03</span><h2>Your QR code</h2></div><span class="live-tag">PREVIEW</span></div>
+        <div class="qr-stage">
+          <div id="placeholder" class="placeholder"><span class="placeholder-icon">▦</span><strong>Your QR code appears here</strong><span>Enter content and tap Generate.</span></div>
+          <canvas id="qrCanvas" hidden aria-label="Generated QR code"></canvas>
+        </div>
+        <button id="downloadBtn" class="download-btn" type="button" disabled><span aria-hidden="true">↓</span> Download PNG</button>
+        <p class="privacy-note"><span aria-hidden="true">🔒</span> Your content stays in your browser. QR codes are generated on your device and are not uploaded to a server.</p>
+      </aside>
+    </section>
+
+    <section class="info-section">
+      <h2>How it works</h2>
+      <div class="info-grid">
+        <article><span>1</span><h3>Choose a type</h3><p>Select a website, text, phone number, or Wi-Fi network.</p></article>
+        <article><span>2</span><h3>Make it yours</h3><p>Pick your QR color, background, and image size.</p></article>
+        <article><span>3</span><h3>Download & share</h3><p>Save your QR code as a PNG and share it anywhere.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="./"><span class="brand-mark">▦</span> QRNest</a><p>Simple tools. Made for everyone.</p><span>© <span id="year"></span> QRNest</span></footer>
+</body>
+</html>
