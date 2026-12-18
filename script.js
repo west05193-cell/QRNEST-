@@ -93,7 +93,8 @@
     setStatus('Enter the information, then generate your QR code.');
   }
   type.addEventListener('change',()=>{showFields();hasCode=false;canvas.hidden=true;placeholder.hidden=false;download.disabled=true;$('svgBtn').disabled=true;$('copyBtn').disabled=true;});
-  $('dynamicFields').addEventListener('input',()=>{if(hasCode){clearTimeout(previewTimer);previewTimer=setTimeout(generate,350);}});\n  $('dynamicFields').addEventListener('change',()=>{if(hasCode){clearTimeout(previewTimer);previewTimer=setTimeout(generate,150);}});
+  $('dynamicFields').addEventListener('input',()=>{if(hasCode){clearTimeout(previewTimer);previewTimer=setTimeout(generate,350);}});
+  $('dynamicFields').addEventListener('change',()=>{if(hasCode){clearTimeout(previewTimer);previewTimer=setTimeout(generate,150);}});
   const val = id => { const el=$('f_'+id); return el ? (el.type==='checkbox'?el.checked:el.value.trim()) : ''; };
   const required = (id,label) => { const v=val(id); if(!v) throw new Error('Please enter '+label+'.'); return v; };
   const qrEscape = s => String(s??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/:/g,'\\:');
